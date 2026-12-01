@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Cajero Bancario</title>
+    <!-- Font Awesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+        body {
+            background: linear-gradient(135deg, #1a2980 0%, #26d0ce 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .atm-header {
+            width: 100%;
+            background: linear-gradient(90deg, #1a2980 0%, #26d0ce 100%);
+            color: white;
+            border-radius: 18px 18px 0 0;
+            padding: 12px 0 8px 0;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(30, 60, 120, 0.10);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+        .atm-header i {
+            font-size: 1.6rem;
+            color: #fff;
+        }
+        .atm-header h1 {
+            font-size: 1.35rem;
+            font-weight: 700;
+            margin: 0;
+            letter-spacing: 1px;
+        }
+        .atm-container {
+            background: #fff;
+            border-radius: 18px;
+            box-shadow: 0 8px 32px rgba(30, 60, 120, 0.18);
+            width: 800px;
+            min-width: 400px;
+            min-height: 480px;
+            height: 100vh;
+            max-height: 98vh;
+            overflow: hidden;
+            padding: 0 0 32px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+        }
+        .atm-content {
+            width: 100%;
+            padding: 32px 28px 0 28px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .atm-welcome h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1a2980;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+        .atm-welcome p {
+            font-size: 1.1rem;
+            color: #2980b9;
+            margin-bottom: 28px;
+        }
+        .atm-options {
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(2, 1fr);
+            gap: 22px;
+            justify-items: center;
+            align-items: center;
+            margin: 0 auto;
+        }
+        .atm-btn {
+            width: 100%;
+            max-width: 180px;
+            min-width: 120px;
+            height: 110px;
+            background: linear-gradient(135deg, #e3f0fc 60%, #b3d8f7 100%);
+            border: 2.5px solid #3a8edb;
+            border-radius: 18px;
+            box-shadow: 0 2px 8px rgba(58,142,219,0.10), 0 0.5px 0.5px #fff inset;
+            color: #2176c7;
+            font-weight: 600;
+            font-size: 1.18rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: box-shadow 0.2s, transform 0.2s, background 0.2s;
+            cursor: pointer;
+            position: relative;
+        }
+        .atm-btn:hover, .atm-btn:focus {
+            background: linear-gradient(135deg, #d0e7fa 60%, #8fc4f7 100%);
+            box-shadow: 0 4px 16px rgba(58,142,219,0.18);
+            transform: translateY(-2px) scale(1.04);
+            border-color: #2176c7;
+        }
+        .atm-btn i {
+            font-size: 2.3rem;
+            margin-bottom: 10px;
+            color: #2176c7;
+            transition: color 0.2s;
+        }
+        .atm-btn:hover i, .atm-btn:focus i {
+            color: #165a96;
+        }
+        .atm-separator {
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, #1a2980 0%, #26d0ce 100%);
+            border-radius: 2px;
+            margin: 24px 0 18px 0;
+            opacity: 0.15;
+        }
+        .atm-screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 320px;
+            width: 100%;
+        }
+        #registro:checked ~ .atm-container #pantalla-registro { display: flex; }
+        #login:checked ~ .atm-container #pantalla-login { display: flex; }
+        #bienvenida:checked ~ .atm-container #pantalla-bienvenida,
+        #retiro:checked ~ .atm-container #pantalla-retiro,
+        #deposito:checked ~ .atm-container #pantalla-deposito,
+        #pago:checked ~ .atm-container #pantalla-pago,
+        #consulta:checked ~ .atm-container #pantalla-consulta,
+        #mas:checked ~ .atm-container #pantalla-mas {
+            display: flex;
+        }
+        .atm-back {
+            margin-top: 18px;
+            background: #6dd5fa;
+            color: #2980b9;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 18px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            box-shadow: 0 2px 8px rgba(30, 60, 120, 0.10);
+        }
+        .atm-back:hover {
+            background: #2980b9;
+            color: #fff;
+        }
+        .atm-form {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        .atm-form label {
+            font-size: 0.95rem;
+            color: #1a2980;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+        /* Unificar y mejorar diseño de cajas de texto */
+        .atm-form-section input[type="text"],
+        .atm-form-section input[type="number"],
+        .atm-form-section input[type="password"],
+        .atm-form-section input[type="email"],
+        .atm-form-section input[type="tel"] {
+            width: 100%;
+            padding: 12px 18px;
+            margin-bottom: 18px;
+            border-radius: 10px;
+            border: 2px solid #b3d8f7;
+            font-size: 1.12rem;
+            box-sizing: border-box;
+            background: #f5fbff;
+            color: #2176c7;
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(58,142,219,0.08);
+            transition: border-color 0.2s, box-shadow 0.2s;
+            outline: none;
+        }
+        .atm-form-section input[type="password"] {
+            text-align: center;
+        }
+        .atm-form-section input:focus {
+            border-color: #2176c7;
+            box-shadow: 0 4px 16px rgba(58,142,219,0.18);
+            background: #eaf6fb;
+        }
+        .atm-form button {
+            padding: 10px 0;
+            background: linear-gradient(90deg, #1a2980 0%, #26d0ce 100%);
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(30, 60, 120, 0.10);
+            transition: background 0.2s;
+        }
+        .atm-form button:hover {
+            background: linear-gradient(90deg, #26d0ce 0%, #1a2980 100%);
+        }
+        /* Estilo digital para saldo y resumen mínimo */
+        .atm-balance, .atm-summary {
+            background: linear-gradient(90deg, #232a3b 0%, #26d0ce 100%);
+            border-radius: 14px;
+            padding: 8px 0;
+            width: 100%;
+            max-width: 380px;
+            margin: 0 auto 14px auto;
+            text-align: center;
+            font-size: 1.13rem;
+            color: #eaf6fb;
+            font-family: 'Share Tech Mono', 'Segoe UI', monospace;
+            font-weight: 700;
+            box-shadow: 0 2px 16px rgba(38,208,206,0.10), 0 0 8px #26d0ce44 inset;
+            letter-spacing: 1.5px;
+            border: 2px solid #26d0ce;
+            text-shadow: 0 2px 8px #232a3b, 0 0 2px #26d0ce;
+        }
+        .atm-footer {
+            width: 100%;
+            background: linear-gradient(90deg, #1a2980 0%, #26d0ce 100%);
+            color: #fff;
+            border-radius: 0 0 18px 18px;
+            padding: 8px 0 6px 0;
+            text-align: center;
+            font-size: 1rem;
+            font-weight: 500;
+            letter-spacing: 1px;
+            box-shadow: 0 -2px 8px rgba(30, 60, 120, 0.10);
+            position: relative;
+        }
+        /* Eliminar las líneas decorativas */
+        .atm-lines {
+            display: none;
+        }
+        .atm-form-section {
+            margin: 28px 0 18px 0;
+            padding: 24px 32px;
+            background: #f5fbff;
+            border-radius: 16px;
+            box-shadow: 0 1px 8px rgba(58,142,219,0.07);
+        }
+        .atm-form-section label {
+            margin-bottom: 8px;
+            display: block;
+            font-weight: 600;
+            color: #2176c7;
+        }
+        .atm-form-section input[type="text"],
+        .atm-form-section input[type="number"] {
+            width: 100%;
+            padding: 10px 14px;
+            margin-bottom: 16px;
+            border-radius: 8px;
+            border: 1.5px solid #b3d8f7;
+            font-size: 1.08rem;
+            box-sizing: border-box;
+        }
+        .atm-form-section .atm-btn-action {
+            width: 100%;
+            margin-top: 10px;
+            margin-bottom: 8px;
+            padding: 12px 0;
+            font-size: 1.15rem;
+            border-radius: 10px;
+        }
+        /* Pantalla login y registro */
+        #registro:checked ~ .atm-container #pantalla-registro { display: flex; }
+        #login:checked ~ .atm-container #pantalla-login { display: flex; }
+        #bienvenida:checked ~ .atm-container #pantalla-bienvenida,
+        #retiro:checked ~ .atm-container #pantalla-retiro,
+        #deposito:checked ~ .atm-container #pantalla-deposito,
+        #pago:checked ~ .atm-container #pantalla-pago,
+        #consulta:checked ~ .atm-container #pantalla-consulta,
+        #mas:checked ~ .atm-container #pantalla-mas { display: flex; }
+        .atm-login {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 320px;
+        }
+        .atm-title {
+            font-weight: 700;
+            color: #1a2a6c;
+            margin-bottom: 5px;
+        }
+        .atm-pin-input {
+            width: 100%;
+            padding: 14px 18px;
+            font-size: 1.5rem;
+            letter-spacing: 0.5em;
+            text-align: center;
+            border-radius: 10px;
+            border: 2px solid #b3d8f7;
+            background: #f5fbff;
+            margin-bottom: 10px;
+            box-sizing: border-box;
+        }
+        .atm-btn-acceder {
+            background: linear-gradient(90deg, #1a2980 0%, #26d0ce 100%);
+            color: #fff !important;
+            text-shadow: 0 2px 8px rgba(30,60,120,0.22), 0 0 2px #1a2980;
+            font-weight: 900;
+            letter-spacing: 0.7px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.18rem;
+            padding: 14px 0;
+            width: 100%;
+            margin-top: 10px;
+            margin-bottom: 8px;
+            box-shadow: 0 2px 8px rgba(30, 60, 120, 0.10);
+            cursor: pointer;
+            text-align: center;
+            transition: background 0.2s, transform 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .atm-btn-acceder:hover, .atm-btn-acceder:focus {
+            background: linear-gradient(90deg, #26d0ce 0%, #1a2980 100%);
+            color: #fff !important;
+            text-shadow: 0 2px 8px rgba(30,60,120,0.32), 0 0 2px #1a2980;
+            transform: scale(1.04);
+        }
+        /* Estilos para el select y campo personalizado */
+        .atm-select {
+            width: 100%;
+            padding: 10px 14px;
+            margin-bottom: 16px;
+            border-radius: 8px;
+            border: 1.5px solid #b3d8f7;
+            font-size: 1.08rem;
+            box-sizing: border-box;
+            background: #f5fbff;
+            color: #2176c7;
+            font-weight: 600;
+        }
+        /* Estilos para menú de billetes lateral */
+        .atm-form-billetes {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            gap: 0;
+        }
+        .atm-billetes-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .atm-billetes-menu-right {
+            margin-left: 18px;
+        }
+        .atm-form-billete-central {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-width: 180px;
+            margin: 0 18px;
+        }
+        .atm-billete-btn {
+            background: linear-gradient(90deg, #1a2980 0%, #26d0ce 100%);
+            color: #fff;
+            font-weight: 700;
+            font-size: 1.08rem;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 0;
+            width: 90px;
+            box-shadow: 0 2px 8px rgba(30, 60, 120, 0.10);
+            cursor: pointer;
+            transition: background 0.2s, transform 0.2s;
+            text-align: center;
+        }
+        .atm-billete-btn:hover, .atm-billete-btn:focus {
+            background: linear-gradient(90deg, #26d0ce 0%, #1a2980 100%);
+            color: #fff;
+            transform: scale(1.07);
+        }
+        /* Estilo para el botón Retirar en monto personalizado */
+        .atm-btn-retirar {
+            background: linear-gradient(90deg, #1a2980 0%, #26d0ce 100%);
+            color: #fff;
+            font-weight: 700;
+            font-size: 1.12rem;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 0;
+            width: 160px;
+            box-shadow: 0 2px 8px rgba(30, 60, 120, 0.10);
+            cursor: pointer;
+            text-align: center;
+            margin-top: 6px;
+            transition: background 0.2s, transform 0.2s;
+            display: block;
+        }
+        .atm-btn-retirar:hover, .atm-btn-retirar:focus {
+            background: linear-gradient(90deg, #26d0ce 0%, #1a2980 100%);
+            color: #fff;
+            transform: scale(1.07);
+        }
+        /* Mejorar alineación de botones y campo personalizado en retiro/deposito */
+        .retiro-monto-personalizado,
+        .deposito-monto-personalizado {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 18px;
+            justify-content: center;
+            margin-top: 8px;
+        }
+        .retiro-monto-personalizado label,
+        .deposito-monto-personalizado label {
+            margin-bottom: 0;
+            margin-right: 8px;
+            min-width: 120px;
+            text-align: right;
+        }
+        .retiro-monto-personalizado input,
+        .deposito-monto-personalizado input {
+            margin-bottom: 0;
+            min-width: 140px;
+            max-width: 180px;
+        }
+        .atm-btn-retirar,
+        .atm-btn-cancelar {
+            margin-top: 0 !important;
+            min-width: 120px;
+            max-width: 160px;
+            font-size: 1.08rem;
+        }
+        @media (max-width: 500px) {
+            .atm-container {
+                width: 98vw;
+                padding: 0;
+            }
+            .atm-content {
+                padding: 10px 2vw 0 2vw;
+            }
+            .atm-btn {
+                width: 80px;
+                height: 80px;
+                font-size: 1.5rem;
+            }
+        }
+        @media (max-width: 700px) {
+            .atm-options {
+                grid-template-columns: repeat(2, 1fr);
+                grid-template-rows: repeat(3, 1fr);
+                gap: 16px;
+            }
+            .atm-btn {
+                max-width: 100%;
+                min-width: 80px;
+                height: 80px;
+                font-size: 1rem;
+            }
+            .atm-btn i {
+                font-size: 1.6rem;
+                margin-bottom: 7px;
+            }
+            .atm-form-section {
+                padding: 12px 8px;
+            }
+            .atm-form-billetes {
+                flex-direction: column;
+                gap: 10px;
+            }
+            .atm-billetes-menu, .atm-billetes-menu-right {
+                flex-direction: row;
+                gap: 10px;
+                margin: 0;
+            }
+            .atm-form-billete-central {
+                margin: 10px 0;
+                min-width: 120px;
+            }
+            .atm-billete-btn {
+                width: 70px;
+                font-size: 0.95rem;
+                padding: 10px 0;
+            }
+            .retiro-monto-personalizado,
+            .deposito-monto-personalizado {
+                flex-direction: column;
+                gap: 10px;
+                align-items: stretch;
+            }
+            .retiro-monto-personalizado label,
+            .deposito-monto-personalizado label {
+                text-align: left;
+                margin-right: 0;
+                min-width: 0;
+            }
+        }
+        /* Mostrar campo personalizado solo si radio 'otros' está seleccionado */
+        .retiro-monto-personalizado,
+        .deposito-monto-personalizado {
+            display: none;
+        }
+        #retiro-otros:checked ~ .atm-container #pantalla-retiro .retiro-monto-personalizado {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        #retiro-10:checked ~ .atm-container #pantalla-retiro .retiro-monto-personalizado {
+            display: none;
+        }
+        #deposito-otros:checked ~ .atm-container #pantalla-deposito .deposito-monto-personalizado {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        #deposito-10:checked ~ .atm-container #pantalla-deposito .deposito-monto-personalizado {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Radio buttons para navegación -->
+    <input type="radio" name="pantalla" id="registro" hidden>
+    <input type="radio" name="pantalla" id="login" checked hidden>
+    <input type="radio" name="pantalla" id="bienvenida" hidden>
+    <input type="radio" name="pantalla" id="retiro" hidden>
+    <input type="radio" name="pantalla" id="deposito" hidden>
+    <input type="radio" name="pantalla" id="pago" hidden>
+    <input type="radio" name="pantalla" id="consulta" hidden>
+    <input type="radio" name="pantalla" id="mas" hidden>
+
+    <div class="atm-container" style="width: 800px; min-width: 400px;">
+        <div class="atm-header">
+            <i class="fa-solid fa-credit-card"></i>
+            <h1>SIMULADOR BANCO VIRTUAL</h1>
+        </div>
+        <div class="atm-content">
+            <!-- Pantalla de registro de cliente -->
+            <div class="atm-screen" id="pantalla-registro">
+                <div class="atm-login">
+                    <h2 class="atm-title">Registro de Cliente</h2>
+                    <form class="atm-form-section" autocomplete="off" onsubmit="return false;">
+                        <label for="reg-dni">DNI</label>
+                        <input type="text" id="reg-dni" maxlength="10" pattern="\d{6,10}" placeholder="Ej: 123456789" required>
+                        <label for="reg-nombre">Nombres y Apellidos</label>
+                        <input type="text" id="reg-nombre" placeholder="Nombres Completos" required>
+                        <label for="reg-capital">Monto Capital Actual</label>
+                        <input type="number" id="reg-capital" min="0" step="1" placeholder="Ej: 1000" required>
+                        <label for="reg-pass">Contraseña (4 dígitos)</label>
+                        <input type="password" id="reg-pass" maxlength="4" pattern="\d{4}" placeholder="••••" required>
+                        <button type="submit" class="atm-btn-action atm-btn-acceder">Registrar <i class="fa-solid fa-user-plus"></i></button>
+                    </form>
+                    <label for="login" class="atm-back" tabindex="0" style="margin-top:18px;">Volver</label>
+                </div>
+            </div>
+            <!-- Pantalla de login -->
+            <div class="atm-screen" id="pantalla-login">
+                <div class="atm-login">
+                    <h2 class="atm-title">Bienvenido</h2>
+                    <form class="atm-form-section" autocomplete="off" onsubmit="return false;">
+                        <label for="dni-login">DNI</label>
+                        <input type="text" id="dni-login" maxlength="10" pattern="\d{6,10}" placeholder="Ej: 123456789" required>
+                        <label for="pass-login">Contraseña (4 dígitos)</label>
+                        <input type="password" id="pass-login" maxlength="4" pattern="\d{4}" placeholder="••••" required>
+                        <label for="bienvenida" class="atm-btn-action atm-btn-acceder" tabindex="0">Acceder <i class="fa-solid fa-arrow-right"></i></label>
+                    </form>
+                    <label for="registro" class="atm-back" tabindex="0" style="margin-top:18px;">Registrar cliente</label>
+                </div>
+            </div>
+            <!-- Pantalla de bienvenida -->
+            <div class="atm-screen" id="pantalla-bienvenida">
+                <div class="atm-welcome">
+                    <h2>Bienvenido</h2>
+                    <p>¿Qué transacción desea realizar?</p>
+                    <div class="atm-options">
+                        <label for="retiro" class="atm-btn" tabindex="0">
+                            <i class="fa-solid fa-money-bill-wave"></i>
+                            <span>Retirar</span>
+                        </label>
+                        <label for="deposito" class="atm-btn" tabindex="0">
+                            <i class="fa-solid fa-piggy-bank"></i>
+                            <span>Depositar</span>
+                        </label>
+                        <label for="pago" class="atm-btn" tabindex="0">
+                            <i class="fa-solid fa-file-invoice-dollar"></i>
+                            <span>Pagar</span>
+                        </label>
+                        <label for="consulta" class="atm-btn" tabindex="0">
+                            <i class="fa-solid fa-circle-info"></i>
+                            <span>Consultar</span>
+                        </label>
+                        <label for="mas" class="atm-btn" tabindex="0">
+                            <i class="fa-solid fa-ellipsis"></i>
+                            <span>Más opciones</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="atm-separator"></div>
+            <!-- Pantalla de Retiro -->
+            <div class="atm-screen" id="pantalla-retiro">
+                <h2>Retiro de Efectivo</h2>
+                <div class="atm-balance">Saldo actual: <span>$0.00</span></div>
+                <div class="atm-form-section">
+                    <form class="atm-form atm-form-billetes" onsubmit="return false;">
+                        <div class="atm-billetes-menu">
+                            <button type="button" class="atm-billete-btn" onclick="mostrarRetiroMonto(10)">$10</button>
+                            <button type="button" class="atm-billete-btn" onclick="mostrarRetiroMonto(20)">$20</button>
+                            <button type="button" class="atm-billete-btn" onclick="mostrarRetiroMonto(30)">$30</button>
+                            <button type="button" class="atm-billete-btn" onclick="mostrarRetiroMonto(50)">$50</button>
+                        </div>
+                        <div class="atm-form-billete-central">
+                            <div class="retiro-monto-personalizado" style="display:none;">
+                                <label for="monto-retiro">Monto personalizado</label>
+                                <input type="number" id="monto-retiro" min="10" step="10" placeholder="Ej: 150">
+                                <button type="button" class="atm-btn-action atm-btn-retirar">Retirar</button>
+                                <button type="button" class="atm-btn-action atm-btn-cancelar" onclick="ocultarRetiroMonto()">Cancelar</button>
+                            </div>
+                        </div>
+                        <div class="atm-billetes-menu atm-billetes-menu-right">
+                            <button type="button" class="atm-billete-btn" onclick="mostrarRetiroMonto(80)">$80</button>
+                            <button type="button" class="atm-billete-btn" onclick="mostrarRetiroMonto(100)">$100</button>
+                            <button type="button" class="atm-billete-btn" onclick="mostrarRetiroMonto('otros')">Otros</button>
+                        </div>
+                    </form>
+                </div>
+                <div class="atm-summary">Retiro mínimo: $10 (múltiplos de $10)</div>
+                <label for="bienvenida" class="atm-back" tabindex="0">Volver</label>
+            </div>
+            <div class="atm-separator"></div>
+            <!-- Pantalla de Depósito -->
+            <div class="atm-screen" id="pantalla-deposito">
+                <h2>Depósito de Efectivo</h2>
+                <div class="atm-balance">Saldo actual: <span>$0.00</span></div>
+                <div class="atm-form-section">
+                    <form class="atm-form atm-form-billetes" onsubmit="return false;">
+                        <div class="atm-billetes-menu">
+                            <button type="button" class="atm-billete-btn" onclick="mostrarDepositoMonto(10)">$10</button>
+                            <button type="button" class="atm-billete-btn" onclick="mostrarDepositoMonto(20)">$20</button>
+                            <button type="button" class="atm-billete-btn" onclick="mostrarDepositoMonto(30)">$30</button>
+                            <button type="button" class="atm-billete-btn" onclick="mostrarDepositoMonto(50)">$50</button>
+                        </div>
+                        <div class="atm-form-billete-central">
+                            <div class="deposito-monto-personalizado" style="display:none;">
+                                <label for="monto-deposito">Monto personalizado</label>
+                                <input type="number" id="monto-deposito" min="10" step="10" placeholder="Ej: 150">
+                                <button type="button" class="atm-btn-action atm-btn-retirar">Depositar</button>
+                                <button type="button" class="atm-btn-action atm-btn-cancelar" onclick="ocultarDepositoMonto()">Cancelar</button>
+                            </div>
+                        </div>
+                        <div class="atm-billetes-menu atm-billetes-menu-right">
+                            <button type="button" class="atm-billete-btn" onclick="mostrarDepositoMonto(80)">$80</button>
+                            <button type="button" class="atm-billete-btn" onclick="mostrarDepositoMonto(100)">$100</button>
+                            <button type="button" class="atm-billete-btn" onclick="mostrarDepositoMonto('otros')">Otros</button>
+                        </div>
+                    </form>
+                </div>
+                <div class="atm-summary">Depósito mínimo: $10 (múltiplos de $10)</div>
+                <label for="bienvenida" class="atm-back" tabindex="0">Volver</label>
+            </div>
+            <div class="atm-separator"></div>
+            <!-- Pantalla de Pago -->
+            <div class="atm-screen" id="pantalla-pago">
+                <h2>Pagar Servicio</h2>
+                <div class="atm-balance">Saldo actual: <span>$0.00</span></div>
+                <div class="atm-form-section">
+                    <form class="atm-form">
+                        <label for="servicio-pago">Servicio</label>
+                        <input type="text" id="servicio-pago" placeholder="Ej: Luz, Agua, Teléfono">
+                        <label for="monto-pago">Monto a pagar</label>
+                        <input type="number" id="monto-pago" min="1" placeholder="Ej: 25">
+                        <button type="submit" class="atm-btn-action">Pagar</button>
+                    </form>
+                </div>
+                <div class="atm-summary">Ingrese el nombre del servicio y el monto.</div>
+                <label for="bienvenida" class="atm-back" tabindex="0">Volver</label>
+            </div>
+            <div class="atm-separator"></div>
+            <!-- Pantalla de Consulta -->
+            <div class="atm-screen" id="pantalla-consulta">
+                <h2>Consulta de Saldo</h2>
+                <div class="atm-balance">Saldo actual: <span>$0.00</span></div>
+                <div class="atm-summary">Últimos movimientos:</div>
+                <label for="bienvenida" class="atm-back" tabindex="0">Volver</label>
+            </div>
+            <div class="atm-separator"></div>
+            <!-- Pantalla de Más Opciones -->
+            <div class="atm-screen" id="pantalla-mas">
+                <h2>Más Opciones</h2>
+                <div class="atm-summary">Otras funciones del cajero (simulación).</div>
+                <label for="bienvenida" class="atm-back" tabindex="0">Volver</label>
+            </div>
+        </div>
+        <!-- Pie de página sin líneas decorativas -->
+        <div class="atm-footer">
+            <span>© 2025 Banco Virtual | Simulador Educativo</span>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
